@@ -76,6 +76,13 @@ const char *get_service_description_c_str(serviceCategory category)
   return "Unknown service configuration.";
 }
 
+car *car::create_premium_package_car(int id, const std::string &plate, const std::string &model)
+{
+  car *p = new car{id, plate, model, {4.8f, 2.0f, 1.5f}};
+  std::cout << "[WASM Heap] Allocated premium car dynamically via take_ownership at ptr=" << static_cast<void *>(p) << std::endl;
+  return p;
+}
+
 bool validate_promo_code(const char *promo_code)
 {
   if (!promo_code)

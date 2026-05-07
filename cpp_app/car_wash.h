@@ -33,6 +33,9 @@ struct car
   int id;
   std::string license_plate;
   std::string make_model;
+  float dimensions[3];
+
+  static car *create_premium_package_car(int id, const std::string &plate, const std::string &model);
 };
 
 struct customer
