@@ -1,8 +1,4 @@
-import { MainModule } from "../../dist/car_wash_wasm"
-import loadCarWash from "../../dist/car_wash_wasm.js"
-
-// import { MainModule } from '../dist/car_wash_wasm';
-// declare function loadCarWash(): Promise<MainModule>;
+import loadCarWash from "../../dist/car_wash.js"
 
 
 async function runLab() {
