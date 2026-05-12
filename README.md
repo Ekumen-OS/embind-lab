@@ -4,7 +4,7 @@ Welcome! If you are reading this, you are likely tasked with taking a high-perfo
 
 This guide is structured as a very short comprehensive mentorship workshop. We will walk through how memory works, why simple bindings often fall short, and how to design robust, zero-copy, user-friendly WASM APIs.
 
-This documentation accompanies the Car Wash API demonstration, providing a simple and concise, reusable blueprint/mental model for mapping complex C++ architectures to JavaScript via WebAssembly using Embind.
+This documentation accompanies the Car Wash API demonstration, providing a simple and concise, reusable blueprint/mental model for mapping complex C++ architectures to Javascript via WebAssembly using Embind.
 
 ---
 
@@ -33,7 +33,7 @@ Emscripten is a complete compiler toolchain (using LLVM) that compiles C/C++ cod
 
 ## The "Anti-Pattern": Raw C-Style Bindings
 
-Before diving into the design decisions that optimize WASM bindings, let’s examine the baseline: exposing a raw C++ function. To provide context for our final architecture, we will first demonstrate a manual, C-style memory management approach. In this scenario, JavaScript interacts directly with the WASM linear memory, highlighting the complexities we aimed to solve. You'll also have a glimpse of how we address the situation.
+Before diving into the design decisions that optimize WASM bindings, let’s examine the baseline: exposing a raw C++ function. To provide context for our final architecture, we will first demonstrate a manual, C-style memory management approach. In this scenario, Javascript interacts directly with the WASM linear memory, highlighting the complexities we aimed to solve. You'll also have a glimpse of how we address the situation.
 
 
 ### Manual Memory Management (C-Style)
@@ -83,12 +83,12 @@ Module.ccall(
 Module._free(arrayPtr);
 ```
 
-#### The Problem
+#### The problem
 Whether you're a JS veteran or a beginner, we can agree: this is a mountain of code for a single function call. Scaling this to handle complex data structures is a recipe for technical debt.
 
 By forcing developers to manage WASM memory manually, we’re introducing low-level risks into a high-level environment. Mismanaging offsets or leaking memory isn't just a bug; it’s a security and stability risk. We should be striving for type-safety and idiomatic patterns, not manual pointer arithmetic. Next, we’ll demonstrate how to abstract this complexity away into a much cleaner implementation.
 
-### An Idiomatic Javascript API for C++ applications
+### An idiomatic Javascript API for C++ applications
 
 To avoid making JS developers manage raw C-pointers (which, to be honest, we are not used to), we used a _Wrapper_. This abstracts the "ugliness" of memory pointers into a clean API.
 
@@ -111,7 +111,7 @@ EMSCRIPTEN_BINDINGS(my_module) {
 }
 
 ```
-The JavaScript Call: Now, the API is transparent and behaves like a native JavaScript library:
+The Javascript Call: Now, the API is transparent and behaves like a native Javascript library:
 
 ```javascript
 // Clean API: No malloc, no, ccall, no pointers, no manual encoding
@@ -119,14 +119,14 @@ Module.processData("Hello", "World", new Float32Array([1.1, 2.2, 3.3]));
 ```
 
 #### Why this works?
-The "Function Wrapper" approach works because it shifts the responsibility of memory management from the JavaScript user to the Emscripten Embind framework. By using a wrapper, we create a "bridge" where data is automatically translated between the two environments.
+The "Function Wrapper" approach works because it shifts the responsibility of memory management from the Javascript user to the Emscripten Embind framework. By using a wrapper, we create a "bridge" where data is automatically translated between the two environments.
 
-- Automatic Type Marshalling: Embind recognizes standard C++ types like `std::string`. When we call the function from JavaScript, Embind automatically handles the allocation of memory, the UTF-8 encoding of the string, and—crucially—the deallocation once the C++ function scope ends.
-- The `val` Class: By using `emscripten::val`, we are essentially holding a reference to a native JavaScript object (like a `Float32Array`) directly within C++. This allows we to use helper utilities (like `vecFromJSArray`) to copy data into a C++ `std::vector` in a single, optimized step. The bad thing about `emscripten::val` is that it is mapped to TypeScript’s `any` type by default, which does not provide much useful information for API’s that consume or produce `val` types. To give better type information, custom val types can be registered using `EMSCRIPTEN_DECLARE_VAL_TYPE()` in combination with [emscripten::register_type](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#custom-val-definitions).
-- Managed Lifecycles: In the manual approach, if our JavaScript code crashed before calling `_free()`, we leaked memory. In the wrapper approach, the `std::vector` and `std::string` are local variables on the C++ stack. They are automatically destroyed when the function returns, ensuring no memory leaks occur regardless of what happens on the JavaScript side.
-- Type Safety and Validation: Because the API is defined in `EMSCRIPTEN_BINDINGS`, the bridge can perform runtime checks. If a developer tries to pass a `Boolean` where a `String` is expected, the system can throw a meaningful JavaScript error rather than silently corrupting the WASM heap.
+- Automatic Type Marshalling: Embind recognizes standard C++ types like `std::string`. When we call the function from Javascript, Embind automatically handles the allocation of memory, the UTF-8 encoding of the string, and—crucially—the deallocation once the C++ function scope ends.
+- The `val` Class: By using `emscripten::val`, we are essentially holding a reference to a native Javascript object (like a `Float32Array`) directly within C++. This allows we to use helper utilities (like `vecFromJSArray`) to copy data into a C++ `std::vector` in a single, optimized step. The bad thing about `emscripten::val` is that it is mapped to TypeScript’s `any` type by default, which does not provide much useful information for API’s that consume or produce `val` types. To give better type information, custom val types can be registered using `EMSCRIPTEN_DECLARE_VAL_TYPE()` in combination with [emscripten::register_type](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#custom-val-definitions).
+- Managed Lifecycles: In the manual approach, if our Javascript code crashed before calling `_free()`, we leaked memory. In the wrapper approach, the `std::vector` and `std::string` are local variables on the C++ stack. They are automatically destroyed when the function returns, ensuring no memory leaks occur regardless of what happens on the Javascript side.
+- Type Safety and Validation: Because the API is defined in `EMSCRIPTEN_BINDINGS`, the bridge can perform runtime checks. If a developer tries to pass a `Boolean` where a `String` is expected, the system can throw a meaningful Javascript error rather than silently corrupting the WASM heap.
 
-**The Result**: A "Black Box" Experience. For the community and other developers, our C++ logic now feels like a native JavaScript module. They don't need to know about linear memory, pointers, or byte alignments; they simply pass standard JavaScript objects, call functions and get results.
+**The Result**: A "Black Box" Experience. For the community and other developers, our C++ logic now feels like a native Javascript module. They don't need to know about linear memory, pointers, or byte alignments; they simply pass standard Javascript objects, call functions and get results.
 
 ---
 
@@ -149,16 +149,16 @@ embind-lab/
 ## Design Decision 1: Wrapped Classes
 
 ### The challenge
-In many C/C++ applications, data is organized in large structs. When exposing these to JavaScript via Embind, the naive approach is to use [value_object](https://emscripten.org/docs/api_reference/bind.h.html#_CPPv412value_object) to map the struct fields directly to a JS object, which sounds very convenient and easy to do, but has a high cost. Another option is to use raw pointer exposure, but returning raw `intptr_t` / memory addresses directly to JS makes the API untyped and unergonomic.
+In many C/C++ applications, data is organized in large structs. When exposing these to Javascript via Embind, the naive approach is to use [value_object](https://emscripten.org/docs/api_reference/bind.h.html#_CPPv412value_object) to map the struct fields directly to a JS object, which sounds very convenient and easy to do, but has a high cost. Another option is to use raw pointer exposure, but returning raw `intptr_t` / memory addresses directly to JS makes the API untyped and unergonomic.
 
 The issue is that `value_object` triggers a full serialization and deserialization cycle (copying all fields) every single time the object crosses the boundary between JS and C++. For large structs or high-frequency calls, this overhead renders the application useless performance-wise.
 
 Furthermore, Embind struggles with type conversion for raw pointers to structs when these are used as arguments in functions, which is common in C APIs.
 
 ### The solution
-Instead of binding a struct directly with `value_object`, we first build a **wrapper class** in C++. This class holds a pointer to the underlying C struct and exposes getters, setters, and necessary methods to JavaScript.
+Instead of binding a struct directly with `value_object`, we first build a **wrapper class** in C++. This class holds a pointer to the underlying C struct and exposes getters, setters, and necessary methods to Javascript.
 
-In [bindings.cc](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/bindings.cc), we define the `Car` class that wraps the `myCar` struct:
+In [bindings.cc](./bindings.cc), we define the `Car` class that wraps the `myCar` struct:
 
 ```cpp
 class Car {
@@ -223,7 +223,7 @@ console.log(view[0]); // Read directly from WASM heap
 ```
 
 ### The Impact
-1. 100% Zero-Copy: The typed_memory_view allows JavaScript to read and write directly to the region of the WASM heap where the C++ std::vector's data is stored.
+1. 100% Zero-Copy: The typed_memory_view allows Javascript to read and write directly to the region of the WASM heap where the C++ std::vector's data is stored.
 2. Real-Time Sync: Any modifications made by WASM are instantly visible to JS without any function call overhead, and vice-versa.
 3. Shared window: Both WASM and JS can read and write the same block of memory at any-time, allowing to perform mechanisms such as out parameters.
 
@@ -236,7 +236,7 @@ Structs aren't the only challenge when crossing the WASM/JS boundary. Function s
 - Out parameters: "Returning" data through a function argument.
 - Passing fixed/dynamic sized array types that Embind doesn't know how to convert automatically (like fixed-size C strings `char[10]` or numbers `float[4]`).
 
-Embind does not support raw pointers like `int*` or `float*` as function arguments out-of-the-box. This is because Embind lacks the necessary context to manage the memory lifecycle of these pointers (e.g., ownership, lifetime) when crossing the WASM/JS boundary. Consequently, Embind's [built-in type conversions](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#built-in-type-conversions) often fall short. Furthermore, exposing raw pointers directly to JavaScript results in an unergonomic API for JS developers, as they would need to manually manage memory addresses, which is error-prone and complex. To create a seamless and idiomatic API for JS developers, understanding how to best expose the original C++ API is crucial.
+Embind does not support raw pointers like `int*` or `float*` as function arguments out-of-the-box. This is because Embind lacks the necessary context to manage the memory lifecycle of these pointers (e.g., ownership, lifetime) when crossing the WASM/JS boundary. Consequently, Embind's [built-in type conversions](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#built-in-type-conversions) often fall short. Furthermore, exposing raw pointers directly to Javascript results in an unergonomic API for JS developers, as they would need to manually manage memory addresses, which is error-prone and complex. To create a seamless and idiomatic API for JS developers, understanding how to best expose the original C++ API is crucial.
 
 ### The solution
 To address these challenges, we create **wrapper functions** in C++. These wrappers provide a more idiomatic and JS-friendly signature, abstracting away the complexities of raw pointers and managing their lifecycle gracefully. This approach is key to handling various scenarios, as detailed below.
@@ -247,7 +247,7 @@ Observe how in [car_wash.h](file:///google/src/cloud/manevi/main-mujoco/google3/
 void wash_car(myCar* car);
 ```
 
-Because JavaScript does not natively handle C++ struct pointers in function arguments, and Embind cannot automatically cast a JavaScript object back to a raw `myCar*` pointer, our C++ wrapper classes come into play to bridge this gap.
+Because Javascript does not natively handle C++ struct pointers in function arguments, and Embind cannot automatically cast a Javascript object back to a raw `myCar*` pointer, our C++ wrapper classes come into play to bridge this gap.
 
 In [bindings.cc](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/bindings.cc), we resolve this by defining a wrapper function that accepts a reference to our C++ wrapper class `Car&`. We then get the underlying raw pointer from that wrapper to execute the native function call.
 ```cpp
@@ -294,7 +294,7 @@ emscripten::function("computeRequiredResources", &ComputeRequiredResourcesWrappe
 ```
 
 ### The Impact
-1. By using `WasmBuffer` as a layer, the wrapper function maintains the out parameter mechanism of the C API. The JS developer passes a buffer object that is filled by the WASM code, and can then read the results directly via `buffer.getView()` with zero-copy overhead, yielding a JavaScript typed array (e.g., `[75.0, 10.0, 25.0]`).
+1. By using `WasmBuffer` as a layer, the wrapper function maintains the out parameter mechanism of the C API. The JS developer passes a buffer object that is filled by the WASM code, and can then read the results directly via `buffer.getView()` with zero-copy overhead, yielding a Javascript typed array (e.g., `[75.0, 10.0, 25.0]`).
 2. Note that in the example wrapper function, the argument `resources_out` is of type `WasmBuffer<float>`, replacing the native `float*`. As mentioned in the last part of Scenario 2, `WasmBuffer` also solves the problem of handling any function parameter of type pointer like `int*`, `float*`, `double*`, etc.
 
 ---
@@ -329,6 +329,6 @@ This lab demonstrated three key design decisions for creating efficient and idio
 
 1.  **Wrapped Classes:** Encapsulating C structs in C++ classes to avoid costly serialization/deserialization and safely manage pointers across the WASM/JS boundary.
 2.  **WasmBuffer:** Implementing a zero-copy buffer mechanism to efficiently pass large arrays between WASM and JS by providing `TypedArray` views directly into the WASM heap.
-3.  **Wrapper Functions:** Crafting C++ wrapper functions to handle complex scenarios like struct pointers, unsupported types (`char*`, `float*`), and out-parameters, resulting in a more ergonomic JavaScript API.
+3.  **Wrapper Functions:** Crafting C++ wrapper functions to handle complex scenarios like struct pointers, unsupported types (`char*`, `float*`), and out-parameters, resulting in a more ergonomic Javascript API.
 
 For more in-depth information on Embind and its capabilities, please refer to the official Emscripten documentation on [embind](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#embind).
