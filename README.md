@@ -29,8 +29,6 @@ WebAssembly is a low-level binary format that runs at near-native speed in moder
 
 **Linear Memory:** Unlike Javascript (which uses a garbage-collected heap of objects), WASM operates on a single contiguous block of memory (an `ArrayBuffer`). C++ pointers are simply integer indices pointing into this single buffer.
 
----
-
 The following image ilustrates an overview of a WASM module that is loaded in the browser and how its memory layout structured:
 <p align="center">
   <img src="assets/wasm-memory-layout.png" alt="WASM Memory Layout" />
@@ -225,7 +223,7 @@ Sometimes we need to pass large arrays of data back and forth between WASM and J
 ### The solution
 We introduce the **WasmBuffer** concept. It is a C++ class that allocates memory on the WASM heap and provides a way to create a `TypedArray` view pointing directly to that memory in JS.
 
-See the `class WasmBuffer` in [bindings.cc](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/bindings.cc). The buffer can be created empty, with a given size or even with an actual array of values:
+See the `class WasmBuffer` in [bindings.cc](bindings.cc). The buffer can be created empty, with a given size or even with an actual array of values:
 
 Note how you can bind the buffer for any type you need
 ```cpp
@@ -235,7 +233,7 @@ emscripten::class_<WasmBuffer<float>>("FloatBuffer")
 // ...
 ```
 
-In [app.ts](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/app.ts), usage looks like this:
+In [app.ts](app/app.ts), usage looks like this:
 [TODO] INSERT IMAGE OF THE CASE
 ```typescript
 const errorsBuffer = new Module.IntBuffer(5); // Count constructor
@@ -265,14 +263,14 @@ Embind does not support raw pointers like `int*` or `float*` as function argumen
 To address these challenges, we create **wrapper functions** in C++. These wrappers provide a more idiomatic and JS-friendly signature, abstracting away the complexities of raw pointers and managing their lifecycle gracefully. This approach is key to handling various scenarios, as detailed below.
 
 #### Scenario 1: Handling struct type conversions
-Observe how in [car_wash.h](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/car_wash.h), the C `wash_car` function expects a raw pointer to a struct:
+Observe how in [car_wash.h](cpp_app/car_wash.h), the C `wash_car` function expects a raw pointer to a struct:
 ```cpp
 void wash_car(myCar* car);
 ```
 
 Because Javascript does not natively handle C++ struct pointers in function arguments, and Embind cannot automatically cast a Javascript object back to a raw `myCar*` pointer, our C++ wrapper classes come into play to bridge this gap.
 
-In [bindings.cc](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/bindings.cc), we resolve this by defining a wrapper function that accepts a reference to our C++ wrapper class `Car&`. We then get the underlying raw pointer from that wrapper to execute the native function call.
+In [bindings.cc](bindings.cc), we resolve this by defining a wrapper function that accepts a reference to our C++ wrapper class `Car&`. We then get the underlying raw pointer from that wrapper to execute the native function call.
 ```cpp
 void WashCarWrapper(Car& car) {
   wash_car(car.get()); // car.get() provides the raw myCar*
@@ -304,7 +302,7 @@ While developers *are* allowed to create wrapper functions that break how the un
 
 To achieve this while still supporting out parameters, we use `WasmBuffer` in the wrapper function as the argument type. This allows us to preserve the out parameter mechanism effectively.
 
-In [bindings.cc](file:///google/src/cloud/manevi/main-mujoco/google3/third_party/mujoco/wasm/car_wash/bindings.cc), we solve this by wrapping the function and allowing JS code to pass a `WasmBuffer` of the type of the out parameter. We then use the buffer's pointer when calling the native/original function inside the wrapper:
+In [bindings.cc](bindings.cc), we solve this by wrapping the function and allowing JS code to pass a `WasmBuffer` of the type of the out parameter. We then use the buffer's pointer when calling the native/original function inside the wrapper:
 ```cpp
 void ComputeRequiredResourcesWrapper(Car& car, WasmBuffer<float>& resources_out) {
   compute_required_resources(car.get(), resources_out.GetPointer());
