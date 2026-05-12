@@ -246,10 +246,16 @@ const view = errorsBuffer.getView(); // JS gets a direct view
 console.log(view[0]); // Read directly from WASM heap
 ```
 
+When you create a WasmBuffer (like a `FloatBuffer`), the C++ code allocates a block of space within the WASM Linear Memory.
+Instead of copying those numbers into a Javascript array, the WasmBuffer provides a `TypedArray` View (e.g., `Float32Array`). This view acts as a "window" that looks directly into the WASM heap. Rather than thinking of Javascript and WebAssembly as two separate rooms that must mail boxes of data back and forth, this window treats them as two people looking at the exact same physical piece of paper.
+
 ### The Impact
-1. 100% Zero-Copy: The typed_memory_view allows Javascript to read and write directly to the region of the WASM heap where the C++ std::vector's data is stored.
+1. 100% Zero-Copy: The `typed_memory_view` allows Javascript to read and write directly to the region of the WASM heap where the C++ std::vector's data is stored.
 2. Real-Time Sync: Any modifications made by WASM are instantly visible to JS without any function call overhead, and vice-versa.
 3. Shared window: Both WASM and JS can read and write the same block of memory at any-time, allowing to perform mechanisms such as out parameters.
+
+> [!NOTE]
+> By default, Embind copies `std::vector` when crossing the boundary. `WasmBuffer` uses `emscripten::typed_memory_view` to explicitly tell Embind NOT to copy, but to provide a reference instead."
 
 ## Design Decision 3: Wrapper Functions
 
