@@ -235,9 +235,11 @@ emscripten::class_<WasmBuffer<float>>("FloatBuffer")
 
 When you create a WasmBuffer (like a `FloatBuffer`), the C++ code allocates a block of space within the WASM Linear Memory.
 Instead of copying those numbers into a Javascript array, the WasmBuffer provides a `TypedArray` View (e.g., `Float32Array`). This view acts as a "window" that looks directly into the WASM heap. Rather than thinking of Javascript and WebAssembly as two separate rooms that must mail boxes of data back and forth, this window treats them as two people looking at the exact same physical piece of paper.
-> [!NOTE]
-> By default, Embind copies `std::vector` when crossing the boundary. `WasmBuffer` uses `emscripten::typed_memory_view` to explicitly tell Embind NOT to copy, but to provide a reference instead."
 
+> [!NOTE]
+> By default, Embind copies `std::vector` when crossing the boundary. `WasmBuffer` uses `emscripten::typed_memory_view` to explicitly tell Embind NOT to copy, but to provide a reference instead.
+
+This image ilustrates both JS and WASM code action spectrum with the buffer approach:
 <p align="center">
   <img src="assets/wasm-buffer.png" alt="WASM Buffer" />
 </p>
