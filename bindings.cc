@@ -92,7 +92,7 @@ namespace car_wash
   public:
     Car(const std::string &plate, float dirt_level) : car_(new myCar())
     {
-      car_->id = 0;
+      car_->id = next_id_++;
       car_->dirt_level = dirt_level;
       std::strncpy(car_->plate, plate.c_str(), 9);
       car_->plate[9] = '\0';
@@ -118,6 +118,7 @@ namespace car_wash
 
   private:
     myCar *car_;
+    static inline int next_id_ = 1;
   };
 
   // Decision 3 Scenario 1: Handling struct type conversions
