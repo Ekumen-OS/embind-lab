@@ -1,5 +1,7 @@
 #include "car_wash.h"
 #include <cstring>
+#include <cstdlib>
+#include <ctime>
 
 namespace car_wash
 {
@@ -29,7 +31,7 @@ namespace car_wash
     for (int i = 0; i < count; ++i)
     {
       // Fill with some mock diagnostic codes based on car ID
-      error_codes[i] = car->id * 100 + i;
+      error_codes[i] = car->id + (std::rand() % 11) * i;
     }
   }
 
