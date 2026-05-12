@@ -84,11 +84,9 @@ Module._free(arrayPtr);
 ```
 
 #### The Problem
-Whether you are familiar or not with Javascript code, this looks like a looot of code just to call a function and pass some very simple parameters to it. Imagine when complex classes and fields are involved.
-The way the function was bound forces web developers to act like C-programmers. If they manage the WASM memory in a wrong way, miscalculate the byte offset, forget `_free()`, or pass an argument wrong, the entire application crashes or even worse: silently corrupts the memory.
+Whether you're a JS veteran or a beginner, we can agree: this is a mountain of code for a single function call. Scaling this to handle complex data structures is a recipe for technical debt.
 
-Ideally, you want to create type-safe idiomatic API for Javascript developers, and this, is not the way.
-Next, we introduce a short example on how to address binding this function in a better way.
+By forcing developers to manage WASM memory manually, we’re introducing low-level risks into a high-level environment. Mismanaging offsets or leaking memory isn't just a bug; it’s a security and stability risk. We should be striving for type-safety and idiomatic patterns, not manual pointer arithmetic. Next, we’ll demonstrate how to abstract this complexity away into a much cleaner implementation.
 
 ### An Idiomatic Javascript API for C++ applications
 
