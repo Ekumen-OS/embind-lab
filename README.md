@@ -12,7 +12,8 @@ This documentation accompanies the Car Wash API demonstration, providing a simpl
 
 ### What is Emscripten?
 Emscripten is a complete compiler toolchain (using LLVM) that compiles C/C++ code into `.wasm` binaries and generates the necessary Javascript boilerplate (`.js`) to load and interact with the module.
-- **Embind:** Emscripten's binding framework that lets you bind C++ functions, classes, and values directly into Javascript objects.
+
+**Embind:** Emscripten's binding framework that lets you bind C++ functions, classes, and values directly into Javascript objects.
 
 > [!TIP]
 > _Emscripten is well-documented. We recommend reading the sections covering the
