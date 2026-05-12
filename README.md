@@ -29,7 +29,11 @@ Emscripten is a complete compiler toolchain (using LLVM) that compiles C/C++ cod
 
 ---
 
-[TODO] INSERT IMAGE OF WASM MEMORY AND SHORT EXPLANATION
+The following image ilustrates an overview of a WASM module that is loaded in the browser and how is the memory layout structured:
+<p align="center">
+  <img src="assets/wasm-memory-layout.png" alt="WASM Memory Layout" />
+</p>
+
 
 ## The "Anti-Pattern": Raw C-Style Bindings
 
