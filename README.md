@@ -31,11 +31,28 @@ WebAssembly is a low-level binary format that runs at near-native speed in moder
 
 ---
 
-The following image ilustrates an overview of a WASM module that is loaded in the browser and how is the memory layout structured:
+The following image ilustrates an overview of a WASM module that is loaded in the browser and how its memory layout structured:
 <p align="center">
   <img src="assets/wasm-memory-layout.png" alt="WASM Memory Layout" />
 </p>
 
+#### Memory layout:
+- Null segment: Usually a small reserved area at the very bottom (address 0) to catch null pointer dereferences, helping the program crash safely rather than corrupting data. A small offset at the start (usually to catch null pointer dereferences).
+- Static segment: Stores global variables and constants. Its size is determined at compile-time. This is where "baked-in" data lives—things like global constants or string literals that were defined when the code was compiled.
+- Stack: Used for local variables and function calls. This grows and shrinks as functions are called. It stores local variables and return addresses.
+- Heap: Is the dynamic portion of the linear memory buffer dedicated to storing data that is created or resized while the program is actually running. Unlike the stack, which handles temporary local variables, the heap is used for long-lived data or structures.
+
+#### WASM Boundaries:
+Security is the "prime directive" of the WASM design. There are strict boundaries in place:
+- The WASM module is trapped. It cannot see the hard drive, it cannot see the DOM, and it cannot see other Javascript variables unless they are explicitly "passed" into the module.
+- WASM can only see its own Linear Memory (the right box). It has no idea that the "Javascript VM Heap" (the left box) even exists.
+- The actual code/instructions reside in a separate, internal memory area managed by the Browser's VM. This area is **read-only** and non-executable by the user. Because the code is stored separately, a classic "buffer overflow" attack—where a hacker writes malicious code into the data segment and tries to execute it—is physically impossible in WASM.
+
+#### How the module is loaded
+Loading a WASM module is a multi-step handshake between the browser’s network layer and the Javascript engine
+1. Fetching: Javascript uses the `fetch()` API to grab the `.wasm` binary file from the app server.
+2. Compilation & Instantiation: The modern approach uses `WebAssembly.instantiateStreaming()`. This is highly efficient because the browser starts compiling the binary to machine code while the file is still downloading.
+3. The "Glue Code": The `.js` "glue code" acts as the translator. Since WASM can only natively handle numbers (integers and floats), the JS glue code handles complex tasks like type marshalling, DOM manipulation, memory management, among other tasks.
 
 ## The "Anti-Pattern": Raw C-Style Bindings
 
