@@ -10,10 +10,6 @@ This documentation accompanies the Car Wash API demonstration, providing a simpl
 
 ## Core Concepts: WebAssembly & Emscripten
 
-### What is WebAssembly (WASM)?
-WebAssembly is a low-level binary format that runs at near-native speed in modern web browsers. It allows code written in languages like C, C++, and Rust to run securely alongside Javascript.
-- **Linear Memory:** Unlike Javascript (which uses a garbage-collected heap of objects), WASM operates on a single contiguous block of memory (an `ArrayBuffer`). C++ pointers are simply integer indices pointing into this single buffer.
-
 ### What is Emscripten?
 Emscripten is a complete compiler toolchain (using LLVM) that compiles C/C++ code into `.wasm` binaries and generates the necessary Javascript boilerplate (`.js`) to load and interact with the module.
 - **Embind:** Emscripten's binding framework that lets you bind C++ functions, classes, and values directly into Javascript objects.
@@ -26,6 +22,11 @@ Emscripten is a complete compiler toolchain (using LLVM) that compiles C/C++ cod
 > library. To understand the limitations and caveats related to using the
 > browser as a platform, see the
 > [Porting](https://emscripten.org/docs/porting/index.html#porting) section._
+
+### What is WebAssembly (WASM)?
+WebAssembly is a low-level binary format that runs at near-native speed in modern web browsers. It allows code written in languages like C, C++, and Rust to run securely alongside Javascript.
+
+**Linear Memory:** Unlike Javascript (which uses a garbage-collected heap of objects), WASM operates on a single contiguous block of memory (an `ArrayBuffer`). C++ pointers are simply integer indices pointing into this single buffer.
 
 ---
 
