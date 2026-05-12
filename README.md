@@ -233,7 +233,7 @@ emscripten::class_<WasmBuffer<float>>("FloatBuffer")
 // ...
 ```
 
-In [main.ts](app/main.ts), usage looks like this:
+In [main.ts](app/src/main.ts), usage looks like this:
 [TODO] INSERT IMAGE OF THE CASE
 ```typescript
 const errorsBuffer = new Module.IntBuffer(5); // Count constructor
