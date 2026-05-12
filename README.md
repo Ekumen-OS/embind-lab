@@ -233,8 +233,11 @@ emscripten::class_<WasmBuffer<float>>("FloatBuffer")
 // ...
 ```
 
+<p align="center">
+  <img src="assets/wasm-buffer.png" alt="WASM Buffer" />
+</p>
+
 In [main.ts](app/src/main.ts), usage looks like this:
-[TODO] INSERT IMAGE OF THE CASE
 ```typescript
 const errorsBuffer = new Module.IntBuffer(5); // Count constructor
 Module.runDiagnostics(car, errorsBuffer); // Fills the buffer in WASM
