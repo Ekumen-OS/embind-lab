@@ -157,7 +157,7 @@ The "Function Wrapper" approach works because it shifts the responsibility of me
 embind-lab/
 ├── app/                 # Web frontend containing JS/TS consumer scripts
 │   ├── index.html
-│   └── app.ts
+│   └── main.ts
 ├── bindings.cc          # The proxy Embind wrapper bridging native C++ to the Web
 ├── cpp_app/             # Contains the underlying C++ structures, enums, and function logic representing the native API.
 │   ├── car_wash.h
@@ -233,7 +233,7 @@ emscripten::class_<WasmBuffer<float>>("FloatBuffer")
 // ...
 ```
 
-In [app.ts](app/app.ts), usage looks like this:
+In [main.ts](app/main.ts), usage looks like this:
 [TODO] INSERT IMAGE OF THE CASE
 ```typescript
 const errorsBuffer = new Module.IntBuffer(5); // Count constructor
