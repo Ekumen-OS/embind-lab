@@ -19,8 +19,13 @@ async function runLab() {
   // -------------------------------------------------------------------------
   log('--- Decision 1: Wrapped Classes ---');
   const car = new Module.Car('XYZ-789', 85.5);
+  log(`Car created with Id: ${car.id}`);
   log(`Car created with Plate: ${car.plate}`);
   log(`Car created with Dirt Level: ${car.dirtLevel}\n`);
+  const car2 = new Module.Car('AB-723-GF', 100);
+  log(`Car 2 created with Id: ${car2.id}`);
+  log(`Car 2 created with Plate: ${car2.plate}`);
+  log(`Car 2 created with Dirt Level: ${car2.dirtLevel}\n`);
 
   // -------------------------------------------------------------------------
   // Decision 2: WasmBuffer for zero-copy interaction
