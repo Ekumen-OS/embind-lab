@@ -9,7 +9,7 @@
 
 using namespace car_wash;
 
-namespace
+namespace car_wash
 {
 
   // Decision 2: WasmBuffer for zero-copy and out parameters
@@ -22,7 +22,7 @@ namespace
     // same argument count so we bind the factory function fromArray instead
     explicit WasmBuffer(const emscripten::val &array)
     {
-      std::vector<T> cpp_array = convertJSArrayToNumberVector<T>(array);
+      std::vector<T> cpp_array = emscripten::convertJSArrayToNumberVector<T>(array);
       bytes_.resize(cpp_array.size() * sizeof(T));
       if (cpp_array.size() > 0)
       {
@@ -135,32 +135,31 @@ namespace
     run_diagnostics(car.get(), reinterpret_cast<int *>(buffer.GetPointer()), buffer.GetElementCount());
   }
 
-} // namespace
+  EMSCRIPTEN_BINDINGS(car_wash_lab)
+  {
+    emscripten::class_<Car>("Car")
+        .constructor<std::string, float>()
+        .property("id", &Car::GetId, &Car::SetId)
+        .property("dirtLevel", &Car::GetDirtLevel, &Car::SetDirtLevel)
+        .property("plate", &Car::GetPlate, &Car::SetPlate);
 
-EMSCRIPTEN_BINDINGS(car_wash_lab)
-{
-  emscripten::class_<Car>("Car")
-      .constructor<std::string, float>()
-      .property("id", &Car::GetId, &Car::SetId)
-      .property("dirtLevel", &Car::GetDirtLevel, &Car::SetDirtLevel)
-      .property("plate", &Car::GetPlate, &Car::SetPlate);
+    // Expose the wrapper function instead of the raw C function
+    emscripten::function("washCar", &WashCarWrapper);
+    emscripten::function("computeRequiredResources", &ComputeRequiredResourcesWrapper);
 
-  // Expose the wrapper function instead of the raw C function
-  emscripten::function("washCar", &WashCarWrapper);
-  emscripten::function("computeRequiredResources", &ComputeRequiredResourcesWrapper);
+    emscripten::class_<WasmBuffer<int>>("IntBuffer")
+        .constructor<int>()
+        .class_function("FromArray", &WasmBuffer<int>::FromArray)
+        .function("getPointer", &WasmBuffer<int>::GetPointer)
+        .function("getElementCount", &WasmBuffer<int>::GetElementCount)
+        .function("getView", &WasmBuffer<int>::GetView);
+    emscripten::class_<WasmBuffer<float>>("FloatBuffer")
+        .constructor<int>()
+        .class_function("FromArray", &WasmBuffer<float>::FromArray)
+        .function("getPointer", &WasmBuffer<float>::GetPointer)
+        .function("getElementCount", &WasmBuffer<float>::GetElementCount)
+        .function("getView", &WasmBuffer<float>::GetView);
 
-  emscripten::class_<WasmBuffer<int>>("IntBuffer")
-      .constructor<int>()
-      .class_function("FromArray", &WasmBuffer<int>::FromArray)
-      .function("getPointer", &WasmBuffer<int>::GetPointer)
-      .function("getElementCount", &WasmBuffer<int>::GetElementCount)
-      .function("getView", &WasmBuffer<int>::GetView);
-  emscripten::class_<WasmBuffer<float>>("FloatBuffer")
-      .constructor<int>()
-      .class_function("FromArray", &WasmBuffer<float>::FromArray)
-      .function("getPointer", &WasmBuffer<float>::GetPointer)
-      .function("getElementCount", &WasmBuffer<float>::GetElementCount)
-      .function("getView", &WasmBuffer<float>::GetView);
-
-  emscripten::function("runDiagnostics", &RunDiagnosticsWrapper);
-}
+    emscripten::function("runDiagnostics", &RunDiagnosticsWrapper);
+  }
+} // namespace car_wash

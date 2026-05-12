@@ -9,7 +9,7 @@ if(NOT EMSCRIPTEN)
 endif()
 
 # Set output directory to match app/ folder where index.html expects the bundle
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/app")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/dist")
 
 # Emscripten linker flags for the bindings module
 set(EMCC_LINKER_FLAGS
@@ -17,8 +17,12 @@ set(EMCC_LINKER_FLAGS
     "-s ASSERTIONS=1"
     "-s ALLOW_MEMORY_GROWTH=1"
     "-s MODULARIZE=1"
-    "-s EXPORT_NAME=Module"
+    "-s EXPORT_ES6=1"
+    "-s EXPORT_NAME=loadCarWash"
+    "--emit-tsd car_wash.d.ts"
     "-fexceptions"
+    "-gsource-map"
+    "-g"
 )
 string(REPLACE ";" " " EMCC_LINKER_FLAGS_STR "${EMCC_LINKER_FLAGS}")
 
@@ -33,9 +37,7 @@ target_include_directories(car_wash PUBLIC
 target_compile_options(car_wash PRIVATE -fexceptions)
 
 # Create the WebAssembly proxy binding executable target
-add_executable(car_wash_bundle
-    "bindings/bindings.cc"
-)
+add_executable(car_wash_bundle "bindings.cc")
 
 # Link the static library into the bindings executable
 target_link_libraries(car_wash_bundle PRIVATE car_wash)
@@ -52,5 +54,5 @@ target_compile_options(car_wash_bundle PRIVATE -fexceptions)
 # Set Emscripten linker properties and output name
 set_target_properties(car_wash_bundle PROPERTIES
     LINK_FLAGS "${EMCC_LINKER_FLAGS_STR}"
-    OUTPUT_NAME "app"
+    OUTPUT_NAME "car_wash"
 )
