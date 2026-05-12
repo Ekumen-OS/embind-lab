@@ -311,7 +311,7 @@ cmake --build build
 This command will generate the following folders under the project root:
 
 - `build`: contains MuJoCo compiled using Emscripten.
-- `wasm/dist`: contains the WebAssembly module, `.js` and `.d.ts` files.
+- `dist`: contains the WebAssembly module, `.js` and `.d.ts` files.
 
 [TODO] INSERT COMMANDS TO RUN THE WEBAPP
 
