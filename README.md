@@ -305,6 +305,7 @@ emscripten::function("computeRequiredResources", &ComputeRequiredResourcesWrappe
 
 Standard Emscripten CMake compilation pipeline:
 ```sh
+mkdir build
 emcmake cmake -B build
 cmake --build build
 ```
@@ -313,7 +314,14 @@ This command will generate the following folders under the project root:
 - `build`: contains MuJoCo compiled using Emscripten.
 - `dist`: contains the WebAssembly module, `.js` and `.d.ts` files.
 
-[TODO] INSERT COMMANDS TO RUN THE WEBAPP
+To run the car wash web app first make sure to install npm dependencies
+```sh
+npm i --prefix=./app
+```
+and then run
+```sh
+npm run dev --prefix=./app
+```
 
 ---
 
