@@ -4,7 +4,7 @@ Welcome! If you are reading this, you are likely tasked with taking a high-perfo
 
 This guide is structured as a very short comprehensive mentorship workshop. We will walk through how memory works, why simple bindings often fall short, and how to design robust, zero-copy, user-friendly WASM APIs.
 
-This documentation accompanies the Car Wash API demonstration, providing a simple and concise, reusable blueprint/mental model for mapping complex C++ architectures to Javascript via WebAssembly using Embind.
+This documentation accompanies the `Car Wash` API demonstration, providing a simple and concise, reusable blueprint/mental model for mapping complex C++ architectures to Javascript via WebAssembly using Embind.
 
 ---
 
@@ -363,3 +363,6 @@ This lab demonstrated three key design decisions for creating efficient and idio
 3.  **Wrapper Functions:** Crafting C++ wrapper functions to handle complex scenarios like struct pointers, unsupported types (`char*`, `float*`), and out-parameters, resulting in a more ergonomic Javascript API.
 
 For more in-depth information on Embind and its capabilities, please refer to the official Emscripten documentation on [embind](https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#embind).
+
+# Author
+- [@MatiasManevi](https://github.com/MatiasManevi)
